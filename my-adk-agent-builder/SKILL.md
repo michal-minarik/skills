@@ -19,8 +19,11 @@ Use this skill alongside the `google-agents-cli-*` skills whenever creating, ref
 
 ## 1. Naming, Branding & Terminology Guardrails (Non-Negotiable)
 
-1. **Repository & Folder Naming**:
+1. **Repository & Folder Naming & Lifecycle**:
+   - Start new experiments and prototypes inside the private work monorepo `~/projects/minarik-wip/<project-name>/` (`github.com/cloud-gtm/minarik-wip`) using project-scoped `wip/<project-name>` branches and `~/projects/worktrees/` for parallel work.
+   - Graduate an agent to a standalone `github.com/cloud-gtm/ag-adk-<use-case>` repository (cloned on demand under `~/projects/published/`) once it requires independent OpenTofu + WIF CI/CD or clean single-repo external sharing.
    - Prefix all ADK agent project directories and GitHub repositories (`cloud-gtm` org) with `ag-adk-<use-case>` (e.g., `ag-adk-doc-translation`, `ag-adk-finance-report`, `ag-adk-fraud-detection`, `ag-adk-it-helpdesk`, `ag-adk-travel-policy`).
+   - Always use `$HOME` (never hardcoded `/usr/local/google/home/...` or `/Users/...`) so workflows work identically on CloudTop and gMac.
 2. **Enterprise Customer Anonymization (`ACME Corp`)**:
    - Always anonymize customer demos, sample datasets, BigQuery tables (`acme_*_demo`), Asana projects (`ACME - Tasks`), and personas to **ACME Corporation** (`ACME`, `acme.com` / `acmecorp.com`).
    - **NEVER** include real customer names (e.g., FTMO) in code, fixtures, commit messages, or documentation.

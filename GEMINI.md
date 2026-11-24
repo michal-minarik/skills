@@ -1,6 +1,6 @@
-# GEMINI.md — Personal Skills Repository Guidelines
+# GEMINI.md — Agent Skills Repository Guidelines
 
-This repository (`/usr/local/google/home/michalminarik/projects/skills`) is Michal Minařík's personal Git repository for custom **Antigravity / Antigravity CLI agent skills** (`git@github.com:michal-minarik/skills.git`).
+This repository (`$HOME/projects/skills`) stores Michal Minařík's reusable **Antigravity / Jetski agent skills** (hosted in the `cloud-gtm` GitHub org).
 
 When operating inside this workspace, follow these architectural and operational rules.
 
@@ -8,7 +8,7 @@ When operating inside this workspace, follow these architectural and operational
 
 ## 1. Architecture & Encapsulation Rules
 
-1. **One Folder per Skill**: Every skill must be encapsulated in its own top-level directory `<skill-name>/` directly under the repository root (`/usr/local/google/home/michalminarik/projects/skills/<skill-name>/`).
+1. **One Folder per Skill**: Every skill must be encapsulated in its own top-level directory `<skill-name>/` directly under the repository root (`$HOME/projects/skills/<skill-name>/`).
 2. **Standard Skill Layout**:
    ```text
    <skill-name>/
@@ -31,47 +31,46 @@ When operating inside this workspace, follow these architectural and operational
 
 ## 2. Symlink Integration with Antigravity Configuration
 
-Skills in this repository are loaded into Antigravity via symbolic links in `/usr/local/google/home/michalminarik/.gemini/config/skills/`.
+Skills in this repository are loaded into Antigravity via symbolic links in `$HOME/.gemini/config/skills/` (portable across CloudTop Linux and gMac macOS).
 
 - **Symlink Target Convention**:
   ```text
-  /usr/local/google/home/michalminarik/.gemini/config/skills/<skill-name>
-    -> /usr/local/google/home/michalminarik/projects/skills/<skill-name>
+  $HOME/.gemini/config/skills/<skill-name>
+    -> $HOME/projects/skills/<skill-name>
   ```
 - **When Creating or Moving a Skill**:
-  1. Create or move the skill folder into `/usr/local/google/home/michalminarik/projects/skills/<skill-name>`.
-  2. Create or update the symlink in `/usr/local/google/home/michalminarik/.gemini/config/skills/<skill-name>`:
+  1. Create or move the skill folder into `$HOME/projects/skills/<skill-name>`.
+  2. Create or update the symlink in `$HOME/.gemini/config/skills/<skill-name>`:
      ```bash
-     ln -sfn "/usr/local/google/home/michalminarik/projects/skills/<skill-name>" \
-             "/usr/local/google/home/michalminarik/.gemini/config/skills/<skill-name>"
+     ln -sfn "$HOME/projects/skills/<skill-name>" \
+             "$HOME/.gemini/config/skills/<skill-name>"
      ```
   3. Verify the symlink resolves properly and `SKILL.md` is readable through `~/.gemini/config/skills/<skill-name>/SKILL.md`.
 - **Path References Inside Skills**:
-  - Because `~/.gemini/config/skills/<skill-name>` symlinks directly to this repository, references using `~/.gemini/config/skills/<skill-name>/...` or `/usr/local/google/home/michalminarik/.gemini/config/skills/<skill-name>/...` remain valid across all workspaces.
+  - Always use `~/.gemini/config/skills/<skill-name>/...` or `$HOME/...` rather than hardcoded OS-specific home paths so skills work identically on CloudTop and gMac.
 
 ---
 
 ## 3. Security & Hygiene (GitHub Remote)
 
-Because this repository is backed by a GitHub remote (`git@github.com:michal-minarik/skills.git`):
+Because this repository is backed by a GitHub remote under the `cloud-gtm` org:
 - **Never commit secrets**: Do not include plaintext API keys, passwords, tokens, private keys, or sensitive internal customer data in any `SKILL.md`, script, or reference file.
+- **Work-only skills**: Keep personal/family skills out of this work repository.
 - **Keep `git secrets` hooks passing**: Ensure all commits pass pre-commit secret scanning.
 
 ---
 
 ## 4. Current Skills Inventory
 
-- **`my-adk-agent-builder`** (`my-adk-agent-builder/SKILL.md`): End-to-end blueprint and environment conventions for creating, testing, securing, documenting, and deploying ADK agents (`ag-adk-*`) in Michal's CloudTop and Google Cloud environment (OpenTofu, WIF, Agent Runtime revisions, `cloud-gtm`).
-  - Symlink: `~/.gemini/config/skills/my-adk-agent-builder -> /usr/local/google/home/michalminarik/projects/skills/my-adk-agent-builder`
+- **`my-adk-agent-builder`** (`my-adk-agent-builder/SKILL.md`): End-to-end blueprint and environment conventions for creating, testing, securing, documenting, and deploying ADK agents (`ag-adk-*`) in Michal's CloudTop, gMac, and Google Cloud environment (OpenTofu, WIF, Agent Runtime revisions, `cloud-gtm`).
+  - Symlink: `~/.gemini/config/skills/my-adk-agent-builder -> $HOME/projects/skills/my-adk-agent-builder`
 - **`my-formatting`** (`my-formatting/SKILL.md`): Unified formatting, layout, and channel mechanics skill for Google Docs, Markdown, Gmail drafts, and Google Chat (4-level indentation, blue headers with pure black text, zero inline backticks, short `-` hyphens, Q&A blocks in Docs, `ad 1)` in emails, and mandatory Gmail HTML draft creation with signatures).
-  - Symlink: `~/.gemini/config/skills/my-formatting -> /usr/local/google/home/michalminarik/projects/skills/my-formatting`
+  - Symlink: `~/.gemini/config/skills/my-formatting -> $HOME/projects/skills/my-formatting`
 - **`my-voice`** (`my-voice/SKILL.md`): Personal communication, persona, and terminology skill for Michal Minařík (12 Meta-Voice rules, Czech/English x Internal/External matrix, Google Cloud terminology mapping, calm matter-of-fact tone with zero `!` or unsolicited call offers, and 5 Scenario Dials).
-  - Symlink: `~/.gemini/config/skills/my-voice -> /usr/local/google/home/michalminarik/projects/skills/my-voice`
+  - Symlink: `~/.gemini/config/skills/my-voice -> $HOME/projects/skills/my-voice`
 - **`my-secrets`** (`my-secrets/SKILL.md`): Manage secrets, API keys, credentials, and passwords on CloudTop using `pass` (the standard Unix password manager) and GPG.
-  - Symlink: `~/.gemini/config/skills/my-secrets -> /usr/local/google/home/michalminarik/projects/skills/my-secrets`
+  - Symlink: `~/.gemini/config/skills/my-secrets -> $HOME/projects/skills/my-secrets`
 - **`my-contacts-writer`** (`my-contacts-writer/SKILL.md`): Create, update, inspect (including LinkedIn/websites and notes), and delete Google Contacts using Stubby RPCs to SocialGraphPeopleApiService via the local gchat EUC proxy.
-  - Symlink: `~/.gemini/config/skills/my-contacts-writer -> /usr/local/google/home/michalminarik/projects/skills/my-contacts-writer`
-- **`my-meal-planner`** (`my-meal-planner/SKILL.md`): Family weekly meal planner and shopping list assistant ("Melee Master") for Michal Minařík, his wife, and their two daughters (planning meals, querying/updating 62-dish catalog, 30-day history, and Czech supermarket-aisle shopping lists via Google Chat).
-  - Symlink: `~/.gemini/config/skills/my-meal-planner -> /usr/local/google/home/michalminarik/projects/skills/my-meal-planner`
+  - Symlink: `~/.gemini/config/skills/my-contacts-writer -> $HOME/projects/skills/my-contacts-writer`
 
 > **Maintenance Rule**: Whenever you add, rename, or remove a skill in this repository, update the skill tables in both `README.md` and `GEMINI.md`.
