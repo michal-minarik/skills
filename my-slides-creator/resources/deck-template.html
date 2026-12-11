@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACME Corp Executive Briefing - Interactive Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-stage: #07101d;
+      --slide-dark: #0b192c;
+      --slide-dark-card: #132640;
+      --slide-light: #f8f9fa;
+      --card-white: #ffffff;
+      --ink-primary: #202124;
+      --ink-secondary: #4d5156;
+      --ink-muted: #5f6368;
+      --border-subtle: #dadce0;
+      --g-blue: #1a73e8;
+      --g-blue-bright: #4285F4;
+      --g-blue-soft: #e8f0fe;
+      --g-green: #188038;
+      --g-green-bright: #34A853;
+      --g-green-soft: #e6f4ea;
+      --g-red: #c5221f;
+      --g-red-bright: #EA4335;
+      --g-red-soft: #fce8e6;
+      --g-yellow-bright: #FBBC05;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg-stage);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      padding: 16px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deck-container {
+      width: 100%;
+      max-width: 1260px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .slide {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 70px);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 30px 44px 24px;
+    }
+    .slide.active { display: flex; animation: fadeSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.65; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide.active .mg-reveal-1 { animation: revealUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+    .slide.active .mg-reveal-2 { animation: revealUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+    .slide.active .mg-reveal-3 { animation: revealUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+
+    .mg-canvas {
+      background: radial-gradient(circle at 82% 18%, rgba(66, 133, 244, 0.20), transparent 46%),
+                  radial-gradient(circle at 14% 84%, rgba(52, 168, 83, 0.12), transparent 42%),
+                  linear-gradient(145deg, #071222 0%, #0d1f38 100%);
+      color: #ffffff;
+    }
+    .mg-canvas-blue {
+      background: radial-gradient(circle at 82% 20%, rgba(66, 133, 244, 0.34), transparent 50%),
+                  linear-gradient(145deg, #091a36 0%, #102a52 100%);
+      color: #ffffff;
+    }
+    .mg-canvas-green {
+      background: radial-gradient(circle at 78% 22%, rgba(52, 168, 83, 0.24), transparent 48%),
+                  linear-gradient(145deg, #06141f 0%, #0d2431 100%);
+      color: #ffffff;
+    }
+    .mg-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(138, 180, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(138, 180, 248, 0.05) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .slide > *:not(.mg-grid-bg):not(.rainbow-bar):not(.accent-bar) { position: relative; z-index: 2; }
+
+    .rainbow-bar {
+      position: absolute; top: 0; left: 0; right: 0; height: 7px;
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 5;
+    }
+    .rainbow-bar span:nth-child(1) { background: var(--g-blue-bright); }
+    .rainbow-bar span:nth-child(2) { background: var(--g-red-bright); }
+    .rainbow-bar span:nth-child(3) { background: var(--g-yellow-bright); }
+    .rainbow-bar span:nth-child(4) { background: var(--g-green-bright); }
+
+    .accent-bar { position: absolute; top: 0; left: 0; right: 0; height: 6px; z-index: 5; }
+    .bar-blue { background: var(--g-blue-bright); }
+    .bar-green { background: var(--g-green-bright); }
+    .bar-ink { background: #202124; }
+
+    .slide-light { background: var(--slide-light); color: var(--ink-primary); }
+
+    .slide-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-shrink: 0; }
+    .header-left { display: flex; flex-direction: column; gap: 4px; }
+    .eyebrow { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; }
+    .eyebrow-blue { color: var(--g-blue); }
+    .eyebrow-light-blue { color: #8ab4f8; }
+    .eyebrow-green { color: var(--g-green); }
+    .eyebrow-light-green { color: #81c995; }
+    .eyebrow-light-yellow { color: #fdd663; }
+
+    .slide-title { font-size: 25px; font-weight: 700; line-height: 1.18; letter-spacing: -0.45px; }
+    .mg-canvas .slide-title, .mg-canvas-blue .slide-title, .mg-canvas-green .slide-title {
+      font-size: 40px; color: #ffffff; line-height: 1.12; letter-spacing: -0.8px;
+    }
+    .slide-subtitle { font-size: 15px; color: var(--ink-muted); line-height: 1.42; }
+    .mg-canvas .slide-subtitle, .mg-canvas-blue .slide-subtitle, .mg-canvas-green .slide-subtitle {
+      font-size: 16.5px; color: #cbd5e1; line-height: 1.48; max-width: 780px;
+    }
+
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; margin: 12px 0; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }
+    .split-62-38 { display: grid; grid-template-columns: 1fr 36%; gap: 20px; flex: 1; min-height: 0; align-items: stretch; }
+    .split-36-64 { display: grid; grid-template-columns: 36% 1fr; gap: 18px; flex: 1; min-height: 0; align-items: stretch; }
+
+    .hero-card {
+      background: rgba(19, 38, 64, 0.84);
+      backdrop-filter: blur(8px);
+      border-radius: 10px; padding: 14px 18px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center; gap: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .hero-card::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 4px; }
+    .hero-card.left-blue::before { background: var(--g-blue-bright); }
+    .hero-card.left-green::before { background: var(--g-green-bright); }
+    .hero-card-title { font-size: 16px; font-weight: 700; color: #ffffff; line-height: 1.25; }
+    .hero-card-body { font-size: 13px; color: #cbd5e1; line-height: 1.44; }
+
+    .card {
+      background: var(--card-white); border-radius: 10px; padding: 16px 18px;
+      border: 1px solid var(--border-subtle); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden;
+    }
+    .card.t-blue { border-top: 4px solid var(--g-blue-bright); }
+    .card.t-green { border-top: 4px solid var(--g-green-bright); }
+    .card.t-ink { border-top: 4px solid #202124; }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--ink-primary); }
+    .card-text { font-size: 13px; line-height: 1.46; color: var(--ink-secondary); }
+
+    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .clean-list li { font-size: 13px; line-height: 1.44; color: var(--ink-secondary); padding-left: 14px; position: relative; }
+    .clean-list li::before { content: "-"; position: absolute; left: 0; font-weight: 700; color: var(--g-blue); }
+
+    .graph-strip {
+      background: #0b192c; color: #ffffff; border-radius: 10px; padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0;
+    }
+    .graph-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .g-chip {
+      background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: var(--sans);
+    }
+    .g-chip.on { background: rgba(52, 168, 83, 0.24); border-color: var(--g-green-bright); color: #81c995; }
+    .graph-result { font-family: var(--mono); font-size: 12px; font-weight: 700; color: #fdd663; white-space: nowrap; }
+
+    .chapter-list { display: flex; flex-direction: column; gap: 10px; justify-content: space-between; }
+    .chapter-btn {
+      background: #ffffff; border: 1.5px solid var(--border-subtle); border-left: 4px solid var(--g-green-bright);
+      border-radius: 9px; padding: 11px 14px; cursor: pointer; text-align: left; font-family: var(--sans);
+      display: flex; flex-direction: column; gap: 4px; flex: 1; justify-content: center;
+    }
+    .chapter-btn.active { background: var(--g-green-soft); border-color: var(--g-green); }
+    .chapter-time { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--g-green); }
+    .chapter-title { font-size: 13.5px; font-weight: 700; color: var(--ink-primary); }
+    .chapter-desc { font-size: 12px; color: var(--ink-secondary); line-height: 1.38; }
+
+    .video-shell {
+      background: #0b192c; border-radius: 10px; border: 1px solid #cbd5e1; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px; justify-content: center; overflow: hidden;
+    }
+    .video-shell video { width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; background: #000000; display: block; }
+    .video-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .video-btn {
+      background: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans);
+    }
+    .video-btn.green { background: var(--g-green); border-color: var(--g-green); }
+    .video-status { font-family: var(--mono); font-size: 11.5px; color: #cbd5e1; }
+
+    .slide-footer-light {
+      font-size: 11.5px; color: var(--ink-muted); display: flex; justify-content: space-between;
+      border-top: 1px solid #e8eaed; padding-top: 8px; flex-shrink: 0;
+    }
+    .slide-footer-meta {
+      font-size: 12px; color: #9aa0a6; display: flex; justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 10px; flex-shrink: 0;
+    }
+
+    /* Navigation & Notes Drawer */
+    .deck-progress-wrap {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 48px); max-width: 1260px; display: flex; align-items: center; gap: 12px; z-index: 50;
+    }
+    .nav-arrow {
+      background: rgba(255, 255, 255, 0.08); color: #e8eaed; border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans); white-space: nowrap;
+    }
+    .nav-arrow:hover { background: rgba(255, 255, 255, 0.18); }
+    .nav-arrow.notes-active { background: var(--g-blue); border-color: var(--g-blue-bright); color: #ffffff; }
+    .progress-segments { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-items: center; }
+    .prog-seg { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); cursor: pointer; border: none; padding: 0; }
+    .prog-seg.visited { background: rgba(66, 133, 244, 0.55); }
+    .prog-seg.current { background: #8ab4f8; height: 7px; }
+    .slide-chapter { color: #8ab4f8; font-family: var(--mono); font-size: 11.5px; font-weight: 600; min-width: 160px; white-space: nowrap; }
+    .slide-counter { color: #9aa0a6; font-family: var(--mono); font-size: 11.5px; min-width: 52px; text-align: right; white-space: nowrap; }
+
+    .notes-drawer {
+      position: fixed; right: 24px; bottom: 52px; width: min(560px, calc(100vw - 48px)); max-height: 44vh;
+      background: rgba(11, 25, 44, 0.96); color: #e2e8f0; border: 1px solid rgba(138, 180, 248, 0.35);
+      border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); padding: 16px 20px;
+      display: none; flex-direction: column; gap: 10px; z-index: 100; backdrop-filter: blur(10px);
+    }
+    .notes-drawer.open { display: flex; }
+    .notes-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 8px; }
+    .notes-title { font-family: var(--mono); font-size: 12px; font-weight: 700; color: #8ab4f8; text-transform: uppercase; }
+    .notes-body { overflow-y: auto; font-size: 13px; line-height: 1.54; color: #e2e8f0; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main class="deck-container">
+
+    <!-- SLIDE 1: DARK COVER -->
+    <section class="slide mg-canvas active" data-chapter="00 · Cover">
+      <div class="mg-grid-bg"></div>
+      <div class="rainbow-bar"><span></span><span></span><span></span><span></span></div>
+      <div class="slide-header" style="margin-top: 6px;">
+        <div class="eyebrow eyebrow-light-blue">Google Cloud · Executive Briefing</div>
+        <div style="font-size: 12px; color: #9aa0a6;">Prepared for ACME Corp | Confidential</div>
+      </div>
+      <div class="slide-body">
+        <div class="split-62-38" style="align-items: center;">
+          <div class="mg-reveal-1" style="display:flex; flex-direction:column; gap:16px;">
+            <h1 class="slide-title" style="font-size: 46px;">Main Presentation Title<br><span style="color:#8ab4f8;">Second Line Accent</span></h1>
+            <p class="slide-subtitle">Concise framing sentence tailored to the audience and session goal.</p>
+          </div>
+          <div class="mg-reveal-2" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="hero-card left-blue">
+              <div class="eyebrow eyebrow-light-blue" style="font-size:10.5px;">01 · Pillar One</div>
+              <div class="hero-card-title">First core outcome</div>
+              <div class="hero-card-body">One-line supporting point grounded in verified facts.</div>
+            </div>
+            <div class="hero-card left-green">
+              <div class="eyebrow eyebrow-light-green" style="font-size:10.5px;">02 · Pillar Two</div>
+              <div class="hero-card-title">Second core outcome</div>
+              <div class="hero-card-body">One-line supporting point grounded in verified facts.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer-meta">
+        <div><strong style="color:#ffffff;">Google Cloud</strong> · Michal Minařík, Customer Engineer</div>
+        <div>Press <strong style="color:#8ab4f8;">N</strong> for notes · <strong style="color:#8ab4f8;">F</strong> for fullscreen</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: LIGHT OVERVIEW + INTERACTIVE FILTER -->
+    <section class="slide slide-light" data-chapter="01 · Overview">
+      <div class="accent-bar bar-blue"></div>
+      <div class="slide-header">
+        <div class="header-left">
+          <div class="eyebrow eyebrow-blue">01 | Overview</div>
+          <h2 class="slide-title">Single-line assertive headline summarizing the takeaway</h2>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card t-blue">
+            <div class="eyebrow eyebrow-blue">Column 01</div>
+            <div class="card-title">First Capability</div>
+            <ul class="clean-list">
+              <li>Short concrete point with active verb.</li>
+              <li>Second concise point grounded in reality.</li>
+            </ul>
+          </div>
+          <div class="card t-green">
+            <div class="eyebrow eyebrow-green">Column 02</div>
+            <div class="card-title">Second Capability</div>
+            <ul class="clean-list">
+              <li>Short concrete point with active verb.</li>
+              <li>Second concise point grounded in reality.</li>
+            </ul>
+          </div>
+          <div class="card t-ink">
+            <div class="eyebrow">Column 03</div>
+            <div class="card-title">Third Capability</div>
+            <ul class="clean-list">
+              <li>Short concrete point with active verb.</li>
+              <li>Second concise point grounded in reality.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="graph-strip">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:#81c995;">Interactive Filter:</span>
+            <div class="graph-chips">
+              <button type="button" class="g-chip" id="chip-a" onclick="toggleLayer('a')">+ Layer A</button>
+              <button type="button" class="g-chip" id="chip-b" onclick="toggleLayer('b')">+ Layer B</button>
+            </div>
+          </div>
+          <div class="graph-result" id="graph-result">Illustrative queue: 10,000 items (0 layers)</div>
+        </div>
+      </div>
+      <div class="slide-footer-light">
+        <span>Google Cloud</span>
+        <span>Prepared for ACME Corp | Confidential · 2 / 3</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: SILENT MP4 DEMO WITH CHAPTER JUMPS -->
+    <section class="slide slide-light" data-chapter="02 · Demo">
+      <div class="accent-bar bar-green"></div>
+      <div class="slide-header">
+        <div class="header-left">
+          <div class="eyebrow eyebrow-green">02 | Silent Walkthrough (No Talking Head)</div>
+          <h2 class="slide-title">Demo walkthrough with clickable chapter jumps</h2>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="split-36-64">
+          <div class="chapter-list" id="demo-chapters">
+            <button type="button" class="chapter-btn active" data-start="0" data-end="30" onclick="jumpVideo('vid-demo', 0)">
+              <span class="chapter-time">0:00 - 0:30 · STEP 1</span>
+              <span class="chapter-title">1. First Chapter</span>
+              <span class="chapter-desc">Concise description of what happens in this segment.</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="30" data-end="60" onclick="jumpVideo('vid-demo', 30)">
+              <span class="chapter-time">0:30 - 1:00 · STEP 2</span>
+              <span class="chapter-title">2. Second Chapter</span>
+              <span class="chapter-desc">Concise description of what happens in this segment.</span>
+            </button>
+            <button type="button" class="chapter-btn" data-start="60" data-end="90" onclick="jumpVideo('vid-demo', 60)">
+              <span class="chapter-time">1:00 - 1:30 · STEP 3</span>
+              <span class="chapter-title">3. Third Chapter</span>
+              <span class="chapter-desc">Concise description of what happens in this segment.</span>
+            </button>
+          </div>
+          <div class="video-shell">
+            <video id="vid-demo" muted playsinline preload="metadata" controls>
+              <source src="videos/01_Demo_Topic.mp4" type="video/mp4">
+            </video>
+            <div class="video-toolbar">
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="video-btn green" onclick="togglePlay('vid-demo')">Play / Pause</button>
+                <button type="button" class="video-btn" onclick="jumpVideo('vid-demo', 0)">Restart</button>
+              </div>
+              <span class="video-status" id="vid-demo-status">0:00 / 1:30 · Silent 1080p</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer-light">
+        <span>Google Cloud</span>
+        <span>Prepared for ACME Corp | Confidential · 3 / 3</span>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="notes-drawer" id="notes-drawer" aria-label="Speaker notes">
+    <div class="notes-header">
+      <div class="notes-title" id="notes-title">Speaker Notes · Slide 01</div>
+      <button type="button" class="nav-arrow" onclick="toggleNotes()">Close (N)</button>
+    </div>
+    <div class="notes-body" id="notes-body"></div>
+  </aside>
+
+  <nav class="deck-progress-wrap" aria-label="Slide navigation">
+    <div class="slide-chapter" id="slide-chapter">00 · Cover</div>
+    <button type="button" class="nav-arrow" onclick="prevSlide()">← Prev</button>
+    <div class="progress-segments" id="progress-segments"></div>
+    <button type="button" class="nav-arrow" onclick="nextSlide()">Next →</button>
+    <button type="button" class="nav-arrow" id="btn-notes-toggle" onclick="toggleNotes()">Notes (N)</button>
+    <button type="button" class="nav-arrow" onclick="toggleFullscreen()">Fullscreen (F)</button>
+    <div class="slide-counter" id="slide-counter">01 / 03</div>
+  </nav>
+
+  <script>
+    const speakerNotes = [
+      "TIMING: 0:30\nPURPOSE: Open and frame the session.\nVERBAL SCRIPT: Introduce the agenda and three core themes.",
+      "TIMING: 3:00\nPURPOSE: Walk through the three capabilities and click the interactive filter chips.",
+      "TIMING: 2:30\nPURPOSE: Narrate over the silent MP4 walkthrough using the chapter jump buttons."
+    ];
+
+    let currentSlide = 0;
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progContainer = document.getElementById('progress-segments');
+    const chapterEl = document.getElementById('slide-chapter');
+    const counterEl = document.getElementById('slide-counter');
+    const notesDrawer = document.getElementById('notes-drawer');
+    const notesTitle = document.getElementById('notes-title');
+    const notesBody = document.getElementById('notes-body');
+    const notesBtn = document.getElementById('btn-notes-toggle');
+
+    slides.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prog-seg';
+      btn.title = `Slide ${idx + 1}: ${s.dataset.chapter || ''}`;
+      btn.addEventListener('click', () => showSlide(idx));
+      progContainer.appendChild(btn);
+    });
+
+    function pauseAllVideos() {
+      document.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
+    }
+
+    function showSlide(index) {
+      pauseAllVideos();
+      currentSlide = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, idx) => slide.classList.toggle('active', idx === currentSlide));
+      progContainer.querySelectorAll('.prog-seg').forEach((seg, idx) => {
+        seg.classList.toggle('current', idx === currentSlide);
+        seg.classList.toggle('visited', idx < currentSlide);
+      });
+      const num = String(currentSlide + 1).padStart(2, '0');
+      const total = String(slides.length).padStart(2, '0');
+      const chap = slides[currentSlide].dataset.chapter || '';
+      chapterEl.textContent = chap;
+      counterEl.textContent = `${num} / ${total}`;
+      notesTitle.textContent = `Speaker Notes · Slide ${num} (${chap})`;
+      notesBody.textContent = speakerNotes[currentSlide] || '';
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+    function toggleNotes() {
+      const isOpen = notesDrawer.classList.toggle('open');
+      notesBtn.classList.toggle('notes-active', isOpen);
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggleNotes(); return; }
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
+      if (e.key === ' ' && tag === 'video') return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+      else if (e.key === 'End') { e.preventDefault(); showSlide(slides.length - 1); }
+    });
+
+    const layers = { a: false, b: false };
+    function toggleLayer(k) {
+      layers[k] = !layers[k];
+      document.getElementById(`chip-${k}`).classList.toggle('on', layers[k]);
+      const active = Object.values(layers).filter(Boolean).length;
+      const el = document.getElementById('graph-result');
+      el.textContent = active === 0
+        ? 'Illustrative queue: 10,000 items (0 layers)'
+        : active === 1
+          ? 'Illustrative queue: 1,200 items (1/2 layers)'
+          : 'Illustrative result: 5 priority items (2/2 layers)';
+    }
+
+    function formatSec(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function jumpVideo(id, startSec) {
+      const v = document.getElementById(id);
+      if (!v) return;
+      v.currentTime = startSec;
+      v.play().catch(() => {});
+    }
+    function togglePlay(id) {
+      const v = document.getElementById(id);
+      if (!v) return;
+      if (v.paused) v.play().catch(() => {});
+      else v.pause();
+    }
+    function bindVideoChapters(videoId, containerId, statusId, totalLabel) {
+      const v = document.getElementById(videoId);
+      const container = document.getElementById(containerId);
+      const statusEl = document.getElementById(statusId);
+      if (!v || !container) return;
+      const btns = Array.from(container.querySelectorAll('.chapter-btn'));
+      const update = () => {
+        const t = v.currentTime;
+        statusEl.textContent = `${formatSec(t)} / ${totalLabel} · ${v.paused ? 'Paused' : 'Playing'} (Muted)`;
+        btns.forEach(b => b.classList.toggle('active', t >= parseFloat(b.dataset.start) && t < parseFloat(b.dataset.end)));
+      };
+      v.addEventListener('timeupdate', update);
+      v.addEventListener('play', update);
+      v.addEventListener('pause', update);
+    }
+
+    bindVideoChapters('vid-demo', 'demo-chapters', 'vid-demo-status', '1:30');
+    showSlide(0);
+  </script>
+</body>
+</html>

@@ -31,6 +31,7 @@ skills/
 | **`my-voice`** | [`my-voice/`](./my-voice/) | Personal communication, persona, and terminology skill for Michal Minařík (12 Meta-Voice rules, Czech/English x Internal/External matrix, Google Cloud terminology mapping, calm matter-of-fact tone with zero `!` or unsolicited call offers, and 5 Scenario Dials). |
 | **`my-secrets`** | [`my-secrets/`](./my-secrets/) | Manage secrets, API keys, credentials, and passwords on CloudTop using [`pass`](https://www.passwordstore.org/) (the standard Unix password manager) and GPG. |
 | **`my-contacts-writer`** | [`my-contacts-writer/`](./my-contacts-writer/) | Create, update, inspect (including LinkedIn/websites and notes), and delete Google Contacts using Stubby RPCs to SocialGraphPeopleApiService via the local gchat EUC proxy. |
+| **`my-slides-creator`** | [`my-slides-creator/`](./my-slides-creator/) | Create self-contained, interactive 16:9 HTML5 executive and technical presentations (Cylances style) with dark/light slide alternation, presenter notes drawer (`N`), fullscreen (`F`), silent MP4 chapter-jump demos, interactive widgets, and strict grounding/formatting checks. |
 
 ---
 

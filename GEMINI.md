@@ -72,5 +72,7 @@ Because this repository is backed by a GitHub remote under the `cloud-gtm` org:
   - Symlink: `~/.gemini/config/skills/my-secrets -> $HOME/projects/skills/my-secrets`
 - **`my-contacts-writer`** (`my-contacts-writer/SKILL.md`): Create, update, inspect (including LinkedIn/websites and notes), and delete Google Contacts using Stubby RPCs to SocialGraphPeopleApiService via the local gchat EUC proxy.
   - Symlink: `~/.gemini/config/skills/my-contacts-writer -> $HOME/projects/skills/my-contacts-writer`
+- **`my-slides-creator`** (`my-slides-creator/SKILL.md`): Create self-contained, interactive 16:9 HTML5 executive and technical presentations (Cylances style) with dark/light slide alternation, presenter notes drawer (`N`), fullscreen (`F`), silent MP4 chapter-jump demos, interactive widgets, and strict grounding/formatting checks.
+  - Symlink: `~/.gemini/config/skills/my-slides-creator -> $HOME/projects/skills/my-slides-creator`
 
 > **Maintenance Rule**: Whenever you add, rename, or remove a skill in this repository, update the skill tables in both `README.md` and `GEMINI.md`.
